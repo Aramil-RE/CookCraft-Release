@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content"
+    />
+    <meta name="theme-color" content="#FAF7F2" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="CookCraft" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <link rel="icon" type="image/png" href="./icon.png" />
+    <link rel="apple-touch-icon" sizes="512x512" href="./icon.png" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <title>CookCraft — Mise en Place</title>
+    <meta
+      name="description"
+      content="Application d'aide à la cuisine guidée étape par étape : sélectionnez vos appareils et ingrédients, adaptez automatiquement les cuissons et pilotez vos minuteurs nommés."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="./assets/index-DJDCx6rV.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DJahQP9x.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      (function () {
+        if (location.protocol !== 'http:' && location.protocol !== 'https:') return;
+        function recover(force) {
+          var root = document.getElementById('root');
+          if (!force && root && root.children.length) return;
+          if (sessionStorage.getItem('cc-recovered')) {
+            if (root && !root.children.length) {
+              root.innerHTML = '<div style="font-family:sans-serif;padding:2rem;text-align:center"><p>Oups, l\u2019application n\u2019a pas pu d\u00e9marrer.</p><button onclick="sessionStorage.removeItem(\'cc-recovered\');location.reload()" style="padding:.7rem 1.2rem;font-size:1rem">Recharger</button></div>';
+            }
+            return;
+          }
+          sessionStorage.setItem('cc-recovered', '1');
+          var tasks = [];
+          if (navigator.serviceWorker) tasks.push(navigator.serviceWorker.getRegistrations().then(function (r) { return Promise.all(r.map(function (x) { return x.unregister(); })); }));
+          if (window.caches) tasks.push(caches.keys().then(function (k) { return Promise.all(k.map(function (x) { return caches.delete(x); })); }));
+          Promise.all(tasks).catch(function () {}).then(function () { location.reload(); });
+        }
+        window.addEventListener('error', function (e) {
+          if (e.target && e.target.tagName === 'SCRIPT') recover(true);
+        }, true);
+        setTimeout(function () { recover(false); }, 4000);
+      })();
+    </script>
+  </body>
+</html>
